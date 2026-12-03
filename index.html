@@ -195,16 +195,16 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
   function copyText(t){
     t=String(t);
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      return navigator.clipboard.writeText(t).catch(function(){legacyCopy(t);});
+      return navigator.clipboard.writeText(t).then(function(){return true;}).catch(function(){return legacyCopy(t);});
     }
-    legacyCopy(t);
+    return Promise.resolve(legacyCopy(t));
   }
   function legacyCopy(t){
     try{
       var ta=document.createElement('textarea'); ta.value=t;
-      ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
-      ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-    }catch(e){}
+      ta.style.position='fixed'; ta.style.opacity='0'; ta.style.left='-999px'; document.body.appendChild(ta);
+      ta.focus(); ta.select(); var ok=document.execCommand('copy'); document.body.removeChild(ta); return !!ok;
+    }catch(e){ return false; }
   }
 
   // ---------- 相机 ----------
@@ -285,7 +285,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
     var rec={ id:Date.now()+'-'+Math.random().toString(36).slice(2,7), text:text, ts:Date.now(), lat:null, lng:null, addr:'', fmt:String(fmt||'') };
     current=rec;
     addHist(rec);
-    copyText(text).then(function(){toast('已复制到剪贴板');}).catch(function(){});
+    copyText(text).then(function(ok){toast(ok?'已复制到剪贴板':'请点下方「复制」按钮');});
     showResult(rec);
     locate(rec);
   }
@@ -384,4 +384,5 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 </script>
 </body>
 </html>
+
 
